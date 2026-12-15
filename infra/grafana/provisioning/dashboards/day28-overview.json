@@ -1,0 +1,124 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Targets Up (Prometheus)",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [{ "expr": "sum(up)", "refId": "A" }]
+    },
+    {
+      "id": 2,
+      "title": "Gold Version Published",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "targets": [{ "expr": "day28_pipeline_gold_version", "refId": "A" }]
+    },
+    {
+      "id": 3,
+      "title": "Agent Availability (1h)",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "targets": [{ "expr": "day28:availability_1h", "refId": "A" }]
+    },
+    {
+      "id": 4,
+      "title": "Total LLM Spend (USD)",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "targets": [{ "expr": "sum(litellm_spend_metric)", "refId": "A" }]
+    },
+    {
+      "id": 5,
+      "title": "Target Up/Down Status",
+      "type": "timeseries",
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 4 },
+      "targets": [{ "expr": "up", "legendFormat": "{{job}}", "refId": "A" }]
+    },
+    {
+      "id": 6,
+      "title": "Agent p95 Latency vs LiteLLM Latency (s)",
+      "type": "timeseries",
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 4 },
+      "targets": [
+        { "expr": "day28:latency_p95_5m", "legendFormat": "agent-api p95", "refId": "A" },
+        { "expr": "histogram_quantile(0.95, sum by (le) (rate(litellm_request_total_latency_metric_bucket[5m])))", "legendFormat": "litellm p95", "refId": "B" }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "LLM Input / Output Tokens Rate",
+      "type": "timeseries",
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 11 },
+      "targets": [
+        { "expr": "sum(rate(litellm_input_tokens_metric[5m]))", "legendFormat": "input tokens/s", "refId": "A" },
+        { "expr": "sum(rate(litellm_output_tokens_metric[5m]))", "legendFormat": "output tokens/s", "refId": "B" }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "MCP Tool Calls by Tool",
+      "type": "timeseries",
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 11 },
+      "targets": [{ "expr": "sum by (tool, outcome) (increase(day28_mcp_tool_calls_total[5m]))", "legendFormat": "{{tool}} ({{outcome}})", "refId": "A" }]
+    },
+    {
+      "id": 9,
+      "title": "Denied Tool Calls by Role",
+      "type": "timeseries",
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 18 },
+      "targets": [{ "expr": "sum by (tool, role) (day28_agent_tool_denied_total)", "legendFormat": "{{tool}} / {{role}}", "refId": "A" }]
+    },
+    {
+      "id": 10,
+      "title": "CDC Delay (seconds)",
+      "type": "timeseries",
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 18 },
+      "targets": [{ "expr": "day28_pipeline_cdc_delay_seconds", "legendFormat": "cdc_delay_seconds", "refId": "A" }]
+    },
+    {
+      "id": 11,
+      "title": "Pipeline Freshness (Bronze Heartbeat & Published Timestamp)",
+      "type": "timeseries",
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 25 },
+      "targets": [
+        { "expr": "sum by (step, outcome) (increase(day28_pipeline_steps_total[5m]))", "legendFormat": "{{step}} ({{outcome}})", "refId": "A" },
+        { "expr": "time() - day28_pipeline_published_seconds", "legendFormat": "seconds since publish", "refId": "B" }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Sandbox Runs by Outcome",
+      "type": "timeseries",
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 25 },
+      "targets": [{ "expr": "sum by (outcome) (day28_sandbox_runs_total)", "legendFormat": "{{outcome}}", "refId": "A" }]
+    },
+    {
+      "id": 13,
+      "title": "Agent Chats by Outcome",
+      "type": "timeseries",
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 32 },
+      "targets": [{ "expr": "sum by (outcome) (increase(day28_agent_chats_total[5m]))", "legendFormat": "{{outcome}}", "refId": "A" }]
+    },
+    {
+      "id": 14,
+      "title": "A2A Research Tasks by Outcome",
+      "type": "timeseries",
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 32 },
+      "targets": [{ "expr": "sum by (outcome) (day28_a2a_tasks_total)", "legendFormat": "{{outcome}}", "refId": "A" }]
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["capstone", "day28"],
+  "templating": { "list": [] },
+  "time": { "from": "now-1h", "to": "now" },
+  "title": "Capstone Day 28 · Trợ lý dữ liệu nội bộ",
+  "uid": "vin-day28-overview"
+}

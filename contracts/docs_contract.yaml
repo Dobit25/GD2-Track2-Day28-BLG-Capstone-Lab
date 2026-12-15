@@ -1,0 +1,33 @@
+version: "1.0"
+kind: DataContract
+name: docs_lakehouse_contract
+checks:
+  - id: docs_non_empty
+    dataset: documents
+    description: "silver/documents must not be empty"
+    sql: "SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END AS violations FROM silver_documents"
+
+  - id: docs_id_unique
+    dataset: documents
+    description: "document id must be unique"
+    sql: "SELECT COUNT(*) AS violations FROM (SELECT id FROM silver_documents GROUP BY id HAVING COUNT(*) > 1)"
+
+  - id: docs_id_format
+    dataset: documents
+    description: "document id must match DOC-<GROUP>-<NN>"
+    sql: "SELECT COUNT(*) AS violations FROM silver_documents WHERE id IS NULL OR NOT regexp_matches(id, '^DOC-[A-Z0-9]+-[0-9]+$')"
+
+  - id: docs_required_fields
+    dataset: documents
+    description: "title and content must be non-empty"
+    sql: "SELECT COUNT(*) AS violations FROM silver_documents WHERE title IS NULL OR trim(title) = '' OR content IS NULL OR trim(content) = ''"
+
+  - id: docs_min_role_domain
+    dataset: documents
+    description: "min_role must be in (viewer, analyst, admin)"
+    sql: "SELECT COUNT(*) AS violations FROM silver_documents WHERE min_role NOT IN ('viewer', 'analyst', 'admin')"
+
+  - id: docs_category_domain
+    dataset: documents
+    description: "category must be valid"
+    sql: "SELECT COUNT(*) AS violations FROM silver_documents WHERE category NOT IN ('credit', 'order', 'data', 'ops', 'privacy', 'agent', 'vendor')"
