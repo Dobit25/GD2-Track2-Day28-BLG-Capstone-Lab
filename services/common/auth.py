@@ -135,3 +135,4 @@ def require_http_user(authorization: str | None = Header(default=None)) -> dict[
         return verify_token(token)
     except AuthError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+

@@ -10,3 +10,4 @@ COPY services/sandbox_runner /app/services/sandbox_runner
 
 EXPOSE 8000
 CMD ["uvicorn", "services.sandbox_runner.app:app", "--host", "0.0.0.0", "--port", "8000"]
+

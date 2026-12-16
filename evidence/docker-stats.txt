@@ -1,0 +1,48 @@
+=== Docker Stats & Compose PS (2026-12-16T04:51:24.660870+00:00) ===
+SERVICE             STATE     <no value>   PORTS
+agent-api           running   healthy      127.0.0.1:28101->8000/tcp
+airflow-scheduler   running   healthy      8080/tcp
+airflow-webserver   running   healthy      127.0.0.1:28102->8080/tcp
+clickhouse          running   healthy      8123/tcp, 9000/tcp, 9009/tcp
+connect             running   healthy      127.0.0.1:28115->8083/tcp
+grafana             running   healthy      127.0.0.1:28105->3000/tcp
+kafka               running   healthy      9092/tcp
+langfuse-web        running   healthy      127.0.0.1:28109->3000/tcp
+langfuse-worker     running                3030/tcp
+litellm             running   healthy      127.0.0.1:28108->4000/tcp
+mcp-actions         running   healthy      127.0.0.1:28114->8000/tcp
+mcp-data            running   healthy      127.0.0.1:28112->8000/tcp
+mcp-knowledge       running   healthy      127.0.0.1:28113->8000/tcp
+minio               running   healthy      127.0.0.1:28103->9000/tcp, 127.0.0.1:28104->9001/tcp
+pipeline            running   healthy      127.0.0.1:28116->8000/tcp
+postgres            running   healthy      5432/tcp
+prometheus          running   healthy      127.0.0.1:28106->9090/tcp
+qdrant              running                127.0.0.1:28107->6333/tcp
+redis               running   healthy      6379/tcp
+research-agent      running   healthy      127.0.0.1:28111->8000/tcp
+sandbox-runner      running   healthy      8000/tcp
+vllm-embedding      running   healthy      8000/tcp
+
+NAME                            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O
+vin-day28-agent-api-1           0.26%     124.1MiB / 384MiB   32.32%    362kB / 604kB
+vin-day28-mcp-knowledge-1       0.10%     101.4MiB / 256MiB   39.63%    248kB / 325kB
+vin-day28-langfuse-web-1        1.34%     1.037GiB / 1.5GiB   69.14%    6.22MB / 7.84MB
+vin-day28-research-agent-1      0.09%     63.29MiB / 256MiB   24.72%    132kB / 256kB
+vin-day28-litellm-1             8.76%     860.8MiB / 1GiB     84.06%    4.04MB / 18.6MB
+vin-day28-pipeline-1            0.10%     225.7MiB / 768MiB   29.39%    2.42MB / 728kB
+vin-day28-prometheus-1          2.06%     105.3MiB / 256MiB   41.15%    6.32MB / 1.37MB
+vin-day28-vllm-embedding-1      0.11%     679.6MiB / 1GiB     66.36%    42.2kB / 291kB
+vin-day28-langfuse-worker-1     1.20%     340.4MiB / 1GiB     33.24%    22.8MB / 55.7MB
+vin-day28-mcp-actions-1         0.13%     59.59MiB / 256MiB   23.28%    280kB / 654kB
+vin-day28-mcp-data-1            20.13%    87.67MiB / 256MiB   34.25%    1.57MB / 2.32MB
+vin-day28-sandbox-runner-1      0.10%     50.19MiB / 256MiB   19.61%    217kB / 612kB
+vin-day28-airflow-webserver-1   2.73%     467.4MiB / 768MiB   60.86%    1.37MB / 768kB
+vin-day28-airflow-scheduler-1   49.68%    493.3MiB / 768MiB   64.23%    37.4MB / 37.9MB
+vin-day28-connect-1             0.75%     474.1MiB / 768MiB   61.73%    4.07MB / 4.91MB
+vin-day28-grafana-1             0.19%     182.2MiB / 256MiB   71.19%    578kB / 43.1kB
+vin-day28-minio-1               0.00%     239MiB / 384MiB     62.24%    19.8MB / 46.7MB
+vin-day28-qdrant-1              0.08%     82.36MiB / 384MiB   21.45%    929kB / 693kB
+vin-day28-redis-1               0.24%     15.32MiB / 128MiB   11.97%    48.2MB / 13.6MB
+vin-day28-postgres-1            5.84%     146.1MiB / 512MiB   28.54%    58MB / 48.5MB
+vin-day28-clickhouse-1          9.32%     645MiB / 768MiB     83.99%    12.1MB / 2.32MB
+vin-day28-kafka-1               75.81%    535.8MiB / 640MiB   83.72%    3.96MB / 4.4MB

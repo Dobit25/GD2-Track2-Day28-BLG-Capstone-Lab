@@ -53,9 +53,15 @@ def register_tools(mcp: FastMCP) -> None:
         must_conditions: list[qm.Condition] = [
             qm.FieldCondition(key="min_role", match=qm.MatchAny(any=allowed_roles))
         ]
+        valid_categories = {"credit", "order", "data", "ops", "privacy", "agent", "vendor"}
         if category:
+            cat = category.strip().lower()
+            if cat not in valid_categories:
+                raise ValueError(
+                    f"Invalid category '{category}'. Valid: {sorted(valid_categories)}, or omit category."
+                )
             must_conditions.append(
-                qm.FieldCondition(key="category", match=qm.MatchValue(value=category.strip()))
+                qm.FieldCondition(key="category", match=qm.MatchValue(value=cat))
             )
 
         vector = _embed_query(query.strip())
@@ -119,3 +125,4 @@ def register_tools(mcp: FastMCP) -> None:
 
 
 app = create_mcp_fastapi_app("mcp-knowledge", register_tools)
+

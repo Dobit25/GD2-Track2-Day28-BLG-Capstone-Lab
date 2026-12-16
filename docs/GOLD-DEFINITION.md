@@ -20,3 +20,4 @@ Tổng hợp theo từng `region` từ `gold/account_facts`:
 
 ## 3. Tính nhất quán
 - Cả bảng Delta `gold/account_facts` (trên MinIO), bảng `serving.account_features` (trong Postgres), endpoint `GET /facts/{account_id}` của `pipeline`, tool `query_gold`, và system prompt của `agent-api` đều dùng chung định nghĩa `status IN ('confirmed', 'paid')` và gắn kèm `gold_version`.
+

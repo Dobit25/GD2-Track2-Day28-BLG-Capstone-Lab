@@ -66,3 +66,4 @@ groups:
         annotations:
           summary: "Prometheus target {{ $labels.job }} is down"
           description: "Target {{ $labels.instance }} ({{ $labels.job }}) has been unreachable for 1 minute."
+

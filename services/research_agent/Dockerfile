@@ -11,3 +11,4 @@ COPY services/research_agent /app/services/research_agent
 
 EXPOSE 8000
 CMD ["uvicorn", "services.research_agent.app:app", "--host", "0.0.0.0", "--port", "8000"]
+

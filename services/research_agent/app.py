@@ -48,7 +48,7 @@ async def _search_via_mcp(question: str, jwt_token: str) -> list[dict[str, Any]]
             await session.initialize()
             result = await session.call_tool(
                 "search_documents",
-                {"query": question, "top_k": 4},
+                {"query": question, "top_k": 8},
             )
             if result.isError:
                 raise RuntimeError(f"mcp-knowledge error: {result.content}")
@@ -88,7 +88,7 @@ async def _synthesize_answer(question: str, docs: list[dict[str, Any]]) -> str:
                 "model": "llm",
                 "messages": messages,
                 "temperature": 0,
-                "max_tokens": 1024,
+                "max_tokens": 4096,
             },
         )
         resp.raise_for_status()
@@ -180,3 +180,4 @@ async def handle_a2a(
                 "artifacts": [],
             },
         }
+

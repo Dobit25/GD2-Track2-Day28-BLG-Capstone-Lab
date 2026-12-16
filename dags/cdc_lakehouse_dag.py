@@ -83,3 +83,4 @@ with DAG(
     )
 
     t_bronze >> t_silver >> t_contract >> t_gold >> t_publish
+

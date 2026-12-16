@@ -8,3 +8,4 @@ Dockerfile* text eol=lf
 Makefile text eol=lf
 *.md text eol=lf
 *.json text eol=lf
+

@@ -22,3 +22,4 @@ status:
 
 clean:
 	docker compose --profile core --profile data --profile agents --profile observability down -v
+

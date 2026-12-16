@@ -9,6 +9,7 @@ import os
 import re
 import time
 import uuid
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -28,7 +29,18 @@ from pydantic import BaseModel
 from qdrant_client import QdrantClient
 from qdrant_client.http import models as qm
 
-app = FastAPI(title="vin-day28-pipeline")
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    for _ in range(10):
+        try:
+            ensure_buckets()
+            break
+        except Exception:
+            time.sleep(2)
+    yield
+
+
+app = FastAPI(title="vin-day28-pipeline", lifespan=lifespan)
 
 PIPELINE_TOKEN = os.getenv("PIPELINE_TOKEN", "")
 KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka:9092")
@@ -985,10 +997,10 @@ def get_account_facts(account_id: str) -> dict[str, Any]:
     v = manifest.get("gold_version", delta_version("gold/account_facts"))
     con = duckdb.connect()
     con.register("gold_facts", facts)
-    res = con.execute("SELECT * FROM gold_facts WHERE account_id = ?", [account_id]).fetchdf()
-    if res.empty:
+    rows = con.execute("SELECT * FROM gold_facts WHERE account_id = ?", [account_id]).fetch_arrow_table().to_pylist()
+    if not rows:
         raise HTTPException(status_code=404, detail=f"Account {account_id} not found in Gold")
-    row = res.to_dict(orient="records")[0]
+    row = rows[0]
     row["gold_version"] = v
     return row
 
@@ -1040,3 +1052,4 @@ def get_lineage_events(limit: int = 20) -> dict[str, Any]:
         if data:
             events.append(data)
     return {"events": events}
+

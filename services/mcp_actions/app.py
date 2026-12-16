@@ -93,3 +93,4 @@ def register_tools(mcp: FastMCP) -> None:
 
 
 app = create_mcp_fastapi_app("mcp-actions", register_tools)
+

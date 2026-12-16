@@ -1,0 +1,52 @@
+=== CP2 · Data & CDC Evidence (2026-12-16T04:47:24.517074+00:00) ===
+Deterministic generator run 1 == run 2: True
+{
+  "seed": 42,
+  "counts": {
+    "accounts": 200,
+    "orders": 2000,
+    "credit_requests": 300,
+    "documents": 45
+  },
+  "hashes": {
+    "accounts": "a54074289f63d4af8d375a306e8e561e06c0931acfd007603e179c865bb0d47c",
+    "orders": "60f28d89bd454839ef45005c2b86cd2334059db5b844ec11df991cdffd63b14d",
+    "credit_requests": "f3841b1c3cc57e5475c221a403484d8b636bae64f5023c13bc1fc87316351deb",
+    "documents": "76fffbe537703d420914c996ebd9992749dbd2786ce09ab7cd0f972adc391331"
+  },
+  "combined_sha256": "31f508eb9daa6d1d61a5fe328928d685f2fce69c76e5611ba376e6ab6c21fbe8"
+}
+
+Postgres source counts:
+tbl         | count 
+---------------------+-------
+ crm.accounts        |   200
+ erp.orders          |  2000
+ erp.credit_requests |   306
+(3 rows)
+
+Debezium connector status:
+{
+  "name": "vin-day28-pg",
+  "connector": {
+    "state": "RUNNING",
+    "worker_id": "172.20.0.9:8083"
+  },
+  "tasks": [
+    {
+      "id": 0,
+      "state": "RUNNING",
+      "worker_id": "172.20.0.9:8083"
+    }
+  ],
+  "type": "source"
+}
+
+Kafka topics:
+__consumer_offsets
+_connect_configs
+_connect_offsets
+_connect_statuses
+vin.crm.accounts
+vin.erp.credit_requests
+vin.erp.orders

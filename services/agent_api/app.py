@@ -17,13 +17,13 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Response
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import StructuredTool
 from langchain_openai import ChatOpenAI
-from langgraph.checkpoint.postgres import PostgresSaver
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.prebuilt import create_react_agent
 from langgraph.types import Command, interrupt
 from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
-from psycopg_pool import ConnectionPool
+from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, Field
 
 from services.common.auth import (
@@ -79,8 +79,8 @@ DENIED_COUNTER = Counter(
     ["tool", "role"],
 )
 
-_pg_pool: ConnectionPool | None = None
-_checkpointer: PostgresSaver | None = None
+_pg_pool: AsyncConnectionPool | None = None
+_checkpointer: AsyncPostgresSaver | None = None
 _langfuse_client: Any | None = None
 
 
@@ -101,13 +101,15 @@ def _init_langfuse() -> Any | None:
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     global _pg_pool, _checkpointer, _langfuse_client
-    _pg_pool = ConnectionPool(
+    _pg_pool = AsyncConnectionPool(
         conninfo=AGENT_DSN,
         max_size=10,
+        open=False,
         kwargs={"autocommit": True, "prepare_threshold": 0},
     )
-    _checkpointer = PostgresSaver(_pg_pool)
-    _checkpointer.setup()
+    await _pg_pool.open()
+    _checkpointer = AsyncPostgresSaver(_pg_pool)
+    await _checkpointer.setup()
     _langfuse_client = _init_langfuse()
     try:
         yield
@@ -118,7 +120,7 @@ async def lifespan(_: FastAPI):
             except Exception:
                 pass
         if _pg_pool is not None:
-            _pg_pool.close()
+            await _pg_pool.close()
 
 
 app = FastAPI(title="vin-day28-agent-api", lifespan=lifespan)
@@ -218,7 +220,7 @@ def _build_system_prompt(role: str, username: str) -> str:
         f"Bạn là Trợ lý dữ liệu nội bộ của nhà phân phối thiết bị văn phòng (người dùng hiện tại: {username}, vai trò: {role}).\n"
         "QUY TẮC BẮT BUỘC:\n"
         "1. Luôn trả lời bằng tiếng Việt rõ ràng, chính xác, chỉ sử dụng số liệu thật từ công cụ.\n"
-        "2. Khi trả lời về doanh thu xác nhận hoặc dữ liệu Gold, bắt buộc dùng `query_gold` (và `get_lineage` nếu được hỏi phiên bản/nguồn gốc) và nêu rõ `gold_version`.\n"
+        "2. Khi trả lời về doanh thu xác nhận hoặc dữ liệu Gold, bắt buộc dùng `query_gold`; nếu câu hỏi có nhắc đến phiên bản (version), nguồn gốc hoặc lineage thì BẮT BUỘC gọi thêm `get_lineage` và nêu rõ `gold_version`.\n"
         "3. Khi trả lời về chính sách/quy định, luôn gọi `search_documents` hoặc `get_document` và trích dẫn mã tài liệu `[DOC-...]`.\n"
         "4. Chỉ được gọi `create_credit_request` khi người dùng nêu RÕ mã khách hàng `C-xxxx`, số tiền dương và lý do cụ thể. "
         "Các câu hỏi tìm hiểu chính sách, tra cứu, hay nhờ `ask_research_agent` KHÔNG BAO GIỜ được kích hoạt `create_credit_request`.\n"
@@ -417,7 +419,10 @@ def _build_tools_for_user(
         StructuredTool.from_function(
             coroutine=fn_search_documents,
             name="search_documents",
-            description="Tìm kiếm ngữ nghĩa trong tài liệu chính sách nội bộ (lọc theo quyền vai trò).",
+            description=(
+                "Tìm kiếm ngữ nghĩa trong tài liệu chính sách nội bộ (lọc theo quyền vai trò). "
+                "Tham số category (tùy chọn): CHỈ nhận một trong [credit, order, data, ops, privacy, agent, vendor] hoặc để None."
+            ),
         ),
         StructuredTool.from_function(
             coroutine=fn_get_document,
@@ -518,7 +523,7 @@ async def _run_agent_turn(
         api_key=LITELLM_AGENT_KEY,
         base_url=f"{LITELLM_URL}/v1",
         temperature=0,
-        max_tokens=2048,
+        max_tokens=4096,
         default_headers={"traceparent": traceparent},
     )
     agent = create_react_agent(
@@ -679,14 +684,14 @@ async def chat_resume(
 
 
 @app.get("/threads/{thread_id}")
-def get_thread(
+async def get_thread(
     thread_id: str,
     claims: dict[str, Any] = Depends(require_http_user),
 ) -> dict[str, Any]:
     if _checkpointer is None:
         raise HTTPException(status_code=503, detail="Checkpointer not initialized")
     thread_key = f"{claims['sub']}:{thread_id}"
-    tup = _checkpointer.get_tuple({"configurable": {"thread_id": thread_key}})
+    tup = await _checkpointer.aget_tuple({"configurable": {"thread_id": thread_key}})
     if not tup:
         raise HTTPException(status_code=404, detail="Thread not found")
     msgs = tup.checkpoint.get("channel_values", {}).get("messages", [])
@@ -744,3 +749,4 @@ async def sandbox_probe(claims: dict[str, Any] = Depends(require_http_user)) -> 
         )
         resp.raise_for_status()
         return resp.json()
+

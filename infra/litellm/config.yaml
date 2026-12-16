@@ -6,6 +6,8 @@ model_list:
     model_info:
       mode: chat
       supports_function_calling: true
+      input_cost_per_token: 0.0000004
+      output_cost_per_token: 0.0000016
 
   - model_name: embed
     litellm_params:
@@ -45,3 +47,4 @@ mcp_servers:
     transport: http
     auth_type: bearer_token
     spec_version: "2025-03-26"
+

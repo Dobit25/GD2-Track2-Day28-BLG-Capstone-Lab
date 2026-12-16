@@ -118,3 +118,4 @@ def create_mcp_fastapi_app(
 
     app.mount("/", mcp_app)
     return app
+

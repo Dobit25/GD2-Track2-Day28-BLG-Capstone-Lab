@@ -127,3 +127,4 @@ checks:
       FROM silver_credit_requests r
       LEFT JOIN silver_accounts a ON r.account_id = a.id
       WHERE a.id IS NULL
+

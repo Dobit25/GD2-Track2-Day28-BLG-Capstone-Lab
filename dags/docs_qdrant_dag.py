@@ -77,3 +77,4 @@ with DAG(
     )
 
     t_bronze >> t_silver >> t_contract >> t_embed
+

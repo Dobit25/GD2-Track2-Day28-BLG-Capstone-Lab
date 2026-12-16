@@ -16,3 +16,4 @@ Nhánh `feat/capstone-foundation` đã dựng toàn bộ khung kiến trúc 22 c
 2. Không squash commit để giữ nguyên lịch sử đóng góp (`git log --format='%an'`).
 3. Không bao giờ commit `.env`, `.llm.env`, `*.key`, hoặc dán API key vào log trong `evidence/`.
 4. Điền đầy đủ thông tin nhóm vào [TEAM.md](../TEAM.md).
+

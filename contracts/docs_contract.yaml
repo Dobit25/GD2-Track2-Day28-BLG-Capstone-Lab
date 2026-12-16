@@ -31,3 +31,4 @@ checks:
     dataset: documents
     description: "category must be valid"
     sql: "SELECT COUNT(*) AS violations FROM silver_documents WHERE category NOT IN ('credit', 'order', 'data', 'ops', 'privacy', 'agent', 'vendor')"
+

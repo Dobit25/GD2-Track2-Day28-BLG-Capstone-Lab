@@ -33,9 +33,11 @@ def main() -> None:
         repo_id=MODEL_ID,
         local_dir=str(TARGET_DIR),
         local_dir_use_symlinks=False,
+        ignore_patterns=["*.onnx", "*.h5", "*.msgpack", "*.ot", "onnx/*", "openvino/*"],
     )
     print(f"Downloaded model cleanly to {TARGET_DIR}")
 
 
 if __name__ == "__main__":
     main()
+

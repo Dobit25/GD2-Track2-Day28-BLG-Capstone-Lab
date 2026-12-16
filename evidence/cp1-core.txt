@@ -1,0 +1,27 @@
+=== CP1 · Core Evidence (2026-12-16T04:47:22.345068+00:00) ===
+pg_isready: /var/run/postgresql:5432 - accepting connections
+List of installed extensions
+  Name   | Version |   Schema   |                     Description                      
+---------+---------+------------+------------------------------------------------------
+ plpgsql | 1.0     | pg_catalog | PL/pgSQL procedural language
+ vector  | 1.0.0   | public     | vector data type and ivfflat and hnsw access methods
+(2 rows)
+
+ wal_level 
+-----------
+ logical
+(1 row)
+Qdrant without api-key: HTTP 401
+LiteLLM /health/liveliness: HTTP 200 "I'm alive!"
+LiteLLM invalid key: HTTP 401
+LiteLLM chat (alias llm): HTTP 200 -> Hệ thống sẵn sàng.
+LiteLLM embeddings (alias embed): HTTP 200, vector_dim=384
+LiteLLM /metrics/ sample:
+litellm_accounting_pending 0.0
+litellm_accounting_parked 0.0
+litellm_accounting_oldest_pending_seconds 0.0
+litellm_accounting_batch_seconds_bucket{le="0.005"} 0.0
+litellm_accounting_batch_seconds_bucket{le="0.01"} 1.0
+litellm_accounting_batch_seconds_bucket{le="0.025"} 17.0
+litellm_accounting_batch_seconds_bucket{le="0.05"} 59.0
+litellm_accounting_batch_seconds_bucket{le="0.075"} 65.0

@@ -38,3 +38,4 @@ with urllib.request.urlopen(req, timeout=20) as resp:
     body = resp.read().decode("utf-8")
     print(f"Registered connector {name}: status={resp.status} body={body[:300]}")
 PY
+

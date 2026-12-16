@@ -32,7 +32,7 @@
       "title": "Total LLM Spend (USD)",
       "type": "stat",
       "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
-      "targets": [{ "expr": "sum(litellm_spend_metric)", "refId": "A" }]
+      "targets": [{ "expr": "sum(litellm_spend_metric_total)", "refId": "A" }]
     },
     {
       "id": 5,
@@ -57,8 +57,8 @@
       "type": "timeseries",
       "gridPos": { "h": 7, "w": 12, "x": 0, "y": 11 },
       "targets": [
-        { "expr": "sum(rate(litellm_input_tokens_metric[5m]))", "legendFormat": "input tokens/s", "refId": "A" },
-        { "expr": "sum(rate(litellm_output_tokens_metric[5m]))", "legendFormat": "output tokens/s", "refId": "B" }
+        { "expr": "sum(rate(litellm_input_tokens_metric_total[5m]))", "legendFormat": "input tokens/s", "refId": "A" },
+        { "expr": "sum(rate(litellm_output_tokens_metric_total[5m]))", "legendFormat": "output tokens/s", "refId": "B" }
       ]
     },
     {
@@ -88,8 +88,7 @@
       "type": "timeseries",
       "gridPos": { "h": 7, "w": 12, "x": 0, "y": 25 },
       "targets": [
-        { "expr": "sum by (step, outcome) (increase(day28_pipeline_steps_total[5m]))", "legendFormat": "{{step}} ({{outcome}})", "refId": "A" },
-        { "expr": "time() - day28_pipeline_published_seconds", "legendFormat": "seconds since publish", "refId": "B" }
+        { "expr": "sum by (step, outcome) (increase(day28_pipeline_steps_total[5m]))", "legendFormat": "{{step}} ({{outcome}})", "refId": "A" }
       ]
     },
     {
@@ -122,3 +121,4 @@
   "title": "Capstone Day 28 · Trợ lý dữ liệu nội bộ",
   "uid": "vin-day28-overview"
 }
+

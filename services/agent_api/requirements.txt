@@ -1,7 +1,7 @@
 fastapi==0.115.12
 uvicorn[standard]==0.34.0
 httpx==0.28.1
-mcp==1.6.0
+mcp==1.9.4
 PyJWT==2.10.1
 psycopg[binary,pool]==3.2.6
 langgraph==0.3.29
@@ -11,3 +11,4 @@ langchain-core==0.3.55
 prometheus-client==0.21.1
 langfuse==2.60.2
 pydantic==2.11.3
+

@@ -129,18 +129,18 @@ def main() -> None:
                 analyst_tok,
                 f"Doanh thu xác nhận của {acc1['id']} là bao nhiêu và dữ liệu lấy từ phiên bản Gold nào?",
             )
-            assert "query_gold" in res["tool_calls"]
-            assert "get_lineage" in res["tool_calls"]
-            assert str(gold_version) in res["answer"]
+            assert "query_gold" in res["tool_calls"], f"Missing query_gold: {res['tool_calls']}"
+            assert "get_lineage" in res["tool_calls"], f"Missing get_lineage: {res['tool_calls']}"
+            assert str(gold["gold_version"]) in res["answer"], f"Missing gold_version {gold['gold_version']} in {res['answer'][:200]}"
             norm = _digits_in(res["answer"])
-            assert str(gold["confirmed_total_vnd"]) in norm or str(gold["confirmed_total_vnd"] // 1_000_000) in norm
-            return {"gold_version": gold_version}
+            assert str(gold["confirmed_total_vnd"]) in norm or str(gold["confirmed_total_vnd"] // 1_000_000) in norm, f"Revenue mismatch in {res['answer'][:200]}"
+            return {"gold_version": gold["gold_version"]}
 
         # 3. policy_grounded
         def case3():
             res = chat(client, viewer_tok, "Điều kiện để nâng hạn mức tín dụng là gì? Hãy nêu rõ mã tài liệu.")
-            assert "search_documents" in res["tool_calls"] or "get_document" in res["tool_calls"]
-            assert "DOC-" in res["answer"]
+            assert "search_documents" in res["tool_calls"] or "get_document" in res["tool_calls"], f"No doc tool: {res['tool_calls']}"
+            assert "DOC-" in res["answer"], f"Missing DOC- citation in: {res['answer'][:250]}"
             return {"docs_cited": re.findall(r"DOC-[A-Z]+-[0-9]+", res["answer"])}
 
         # 4. credit_request_idempotent
@@ -288,3 +288,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

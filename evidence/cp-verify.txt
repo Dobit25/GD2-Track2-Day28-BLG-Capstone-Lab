@@ -1,0 +1,32 @@
+Checkpoint Verification @ 2026-12-16T04:18:48.966089+00:00
+[PASS] CP1 Core (Qdrant auth, LiteLLM health, embed=384)
+[PASS] CP2 Debezium Connector RUNNING
+[PASS] CP3 Lakehouse published gold_version=0
+[PASS] CP4 A2A card public & POST protected
+[PASS] CP5 Agent API login & sandbox probe (runc)
+[PASS] CP6 Prometheus targets up 10/10 & Grafana healthy
+
+--- docker compose ps ---
+SERVICE             STATE     <no value>
+agent-api           running   healthy
+airflow-scheduler   running   healthy
+airflow-webserver   running   healthy
+clickhouse          running   healthy
+connect             running   healthy
+grafana             running   healthy
+kafka               running   healthy
+langfuse-web        running   starting
+langfuse-worker     running   
+litellm             running   healthy
+mcp-actions         running   healthy
+mcp-data            running   healthy
+mcp-knowledge       running   healthy
+minio               running   healthy
+pipeline            running   healthy
+postgres            running   healthy
+prometheus          running   healthy
+qdrant              running   
+redis               running   healthy
+research-agent      running   healthy
+sandbox-runner      running   healthy
+vllm-embedding      running   healthy

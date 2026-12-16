@@ -27,7 +27,11 @@ def load_env_file(path: Path) -> dict[str, str]:
 
 
 def run(cmd: list[str], env: dict[str, str] | None = None) -> None:
-    print(f"+ {' '.join(cmd)}")
+    safe_parts = [
+        ("CAPSTONE_ADMIN_DSN=***" if p.startswith("CAPSTONE_ADMIN_DSN=") else p)
+        for p in cmd
+    ]
+    print(f"+ {' '.join(safe_parts)}")
     subprocess.check_call(cmd, cwd=str(ROOT), env=env)
 
 
@@ -120,47 +124,37 @@ def main() -> None:
     wait_http("http://127.0.0.1:28116/health", timeout_s=120)
     wait_http("http://127.0.0.1:28101/health", timeout_s=180)
 
-    # Seed Postgres via docker compose exec postgres or host if psycopg installed; use pipeline/mcp container-less or docker exec python
-    # Easiest portable way: run seed inside postgres via python or copy? Let's invoke seed_postgres inside pipeline/agent_api or local python if psycopg exists.
-    try:
-        import psycopg  # noqa: F401
-        seed_env = {
-            **env_map,
-            "CAPSTONE_ADMIN_DSN": f"postgresql://postgres:{env_map['PG_ADMIN_PASSWORD']}@127.0.0.1:5432/capstone",
-        }
-        # Postgres port isn't published to host per spec; run via docker compose exec into agent-api/pipeline or temp container on core-net!
-        raise ImportError("Use container network to reach postgres")
-    except ImportError:
-        run(
-            [
-                "docker",
-                "compose",
-                "exec",
-                "-T",
-                "pipeline",
-                "python",
-                "-c",
-                (
-                    "import json, os, psycopg; "
-                    "from pathlib import Path; "
-                    "dsn = os.environ['CAPSTONE_ADMIN_DSN']; "
-                    "accs = json.loads(Path('/app/data/generated/accounts.json').read_text()); "
-                    "ords = json.loads(Path('/app/data/generated/orders.json').read_text()); "
-                    "reqs = json.loads(Path('/app/data/generated/credit_requests.json').read_text()); "
-                    "conn = psycopg.connect(dsn); "
-                    "cur = conn.cursor(); "
-                    "cur.executemany('INSERT INTO crm.accounts VALUES (%(id)s,%(display_name)s,%(region)s,%(segment)s,%(status)s,%(credit_vnd)s,%(updated_at)s) ON CONFLICT (id) DO NOTHING', accs); "
-                    "cur.executemany('INSERT INTO erp.orders VALUES (%(id)s,%(account_id)s,%(amount_vnd)s,%(status)s,%(updated_at)s) ON CONFLICT (id) DO NOTHING', ords); "
-                    "cur.executemany('INSERT INTO erp.credit_requests VALUES (%(id)s,%(account_id)s,%(requested_vnd)s,%(reason)s,%(status)s,%(idempotency_key)s,%(updated_at)s) ON CONFLICT (idempotency_key) DO NOTHING', reqs); "
-                    "conn.commit(); conn.close(); "
-                    "print('Seeded Postgres successfully')"
-                ),
-            ],
-            env={
-                **env_map,
-                "CAPSTONE_ADMIN_DSN": f"postgresql://postgres:{env_map['PG_ADMIN_PASSWORD']}@postgres:5432/capstone",
-            },
-        )
+    # Seed Postgres via pipeline container network
+    capstone_dsn = f"postgresql://postgres:{env_map['PG_ADMIN_PASSWORD']}@postgres:5432/capstone"
+    run(
+        [
+            "docker",
+            "compose",
+            "exec",
+            "-T",
+            "-e",
+            f"CAPSTONE_ADMIN_DSN={capstone_dsn}",
+            "pipeline",
+            "python",
+            "-c",
+            (
+                "import json, os, psycopg; "
+                "from pathlib import Path; "
+                "dsn = os.environ['CAPSTONE_ADMIN_DSN']; "
+                "accs = json.loads(Path('/app/data/generated/accounts.json').read_text()); "
+                "ords = json.loads(Path('/app/data/generated/orders.json').read_text()); "
+                "reqs = json.loads(Path('/app/data/generated/credit_requests.json').read_text()); "
+                "conn = psycopg.connect(dsn); "
+                "cur = conn.cursor(); "
+                "cur.executemany('INSERT INTO crm.accounts VALUES (%(id)s,%(display_name)s,%(region)s,%(segment)s,%(status)s,%(credit_vnd)s,%(updated_at)s) ON CONFLICT (id) DO NOTHING', accs); "
+                "cur.executemany('INSERT INTO erp.orders VALUES (%(id)s,%(account_id)s,%(amount_vnd)s,%(status)s,%(updated_at)s) ON CONFLICT (id) DO NOTHING', ords); "
+                "cur.executemany('INSERT INTO erp.credit_requests VALUES (%(id)s,%(account_id)s,%(requested_vnd)s,%(reason)s,%(status)s,%(idempotency_key)s,%(updated_at)s) ON CONFLICT (idempotency_key) DO NOTHING', reqs); "
+                "conn.commit(); conn.close(); "
+                "print('Seeded Postgres successfully')"
+            ),
+        ],
+        env=env_map,
+    )
 
     litellm_url = "http://127.0.0.1:28108"
     master_key = env_map["LITELLM_MASTER_KEY"]
@@ -199,3 +193,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

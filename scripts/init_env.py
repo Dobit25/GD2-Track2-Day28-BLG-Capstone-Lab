@@ -86,6 +86,19 @@ def main() -> None:
         pass
     print(f"Environment ready at {ENV_PATH} ({len(merged)} keys)")
 
+    prom_secrets_dir = ROOT / "infra" / "prometheus" / "secrets"
+    prom_secrets_dir.mkdir(parents=True, exist_ok=True)
+    for fname, val in [
+        ("litellm.token", merged["LITELLM_MASTER_KEY"]),
+        ("qdrant.token", merged["QDRANT_API_KEY"]),
+    ]:
+        fpath = prom_secrets_dir / fname
+        fpath.write_text(val, encoding="utf-8")
+        try:
+            os.chmod(fpath, 0o600)
+        except OSError:
+            pass
+
     if not LLM_ENV_PATH.exists():
         print(
             "WARNING: .llm.env not found. Create .llm.env (chmod 600) with:\n"
@@ -97,3 +110,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
