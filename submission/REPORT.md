@@ -178,3 +178,6 @@ Số liệu đo thực tế từ LiteLLM (`/key/info` và Prometheus `litellm_sp
 | Họ tên | MSSV | GitHub | Vai trò & phạm vi thực hiện |
 |---|---|---|---|
 | Trương Hoàng Tùng | 2A202603651 | `Dobit25` | Toàn bộ kiến trúc Docker Compose, Data/CDC/Lakehouse/Qdrant, Gateway/MCP/A2A, Agent API/HITL/Sandbox, Observability, bộ test chấp nhận và báo cáo (khớp lịch sử `git log`). |
+| Nguyễn Hoàng | 2A202603447 | gauronaldo | QA / Kiểm thử Chấp nhận, An toàn & PR Reviewer |
+| Nguyễn Phú Nam | 2A202603501 | Manny402 | Biên soạn Tri thức & Dữ liệu Nghiệp vụ (Knowledge / Domain Content) |
+| Trần Tuấn Anh | 2A202603909 | Tanh0406 | Prompt & Evaluation Analyst (Thiết kế Prompt & Đánh giá chất lượng) |

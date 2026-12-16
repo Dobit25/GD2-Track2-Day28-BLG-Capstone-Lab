@@ -7,6 +7,9 @@ Nền tảng trợ lý dữ liệu nội bộ chạy trọn gói bằng Docker C
 | Họ tên | MSSV | GitHub | Vai trò |
 |---|---|---|---|
 | Trương Hoàng Tùng | 2A202603651 | `Dobit25` | Toàn bộ hệ thống (Platform, Data/CDC/Lakehouse, Gateway/MCP/A2A, Agent/HITL/Sandbox, Observability, Kiểm thử & Báo cáo) |
+| Nguyễn Hoàng | 2A202603447 | gauronaldo | QA / Kiểm thử Chấp nhận, An toàn & PR Reviewer |
+| Nguyễn Phú Nam | 2A202603501 | Manny402 | Biên soạn Tri thức & Dữ liệu Nghiệp vụ (Knowledge / Domain Content) |
+| Trần Tuấn Anh | 2A202603909 | Tanh0406 | Prompt & Evaluation Analyst (Thiết kế Prompt & Đánh giá chất lượng) |
 
 Xem thêm: [Báo cáo tổng kết (submission/REPORT.md)](submission/REPORT.md) · [Bằng chứng CP1–CP7 (evidence/)](evidence/) · [Định nghĩa tầng Gold (docs/GOLD-DEFINITION.md)](docs/GOLD-DEFINITION.md).
 
