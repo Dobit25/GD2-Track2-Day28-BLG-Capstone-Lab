@@ -1,0 +1,17 @@
+=== CP6 · Observability & Alerting Evidence (2026-12-16T04:51:21.987780+00:00) ===
+Prometheus targets (10/10 UP):
+[('agent-api', 'up'), ('litellm', 'up'), ('mcp-actions', 'up'), ('mcp-data', 'up'), ('mcp-knowledge', 'up'), ('pipeline', 'up'), ('prometheus', 'up'), ('qdrant', 'up'), ('research-agent', 'up'), ('sandbox-runner', 'up')]
+
+Prometheus rule groups loaded: ['day28_slo_alerts', 'day28_slo_recording']
+Grafana dashboard 'vin-day28-overview' panels: 14
+
+Alert lifecycle test (stop pipeline -> ScrapeDown -> start pipeline):
+  ScrapeDown fired: True state=firing
+  ScrapeDown cleared after restart: True
+
+Langfuse agent-chat traces count: 86
+Sample trace: 3a9eb218-fe05-4bc1-9ae5-0bb67929d570 sessionId=analyst:b51323da-dabd-418c-8c5e-254cdb9792d5
+
+LiteLLM spend info:
+  agent-api spend USD: 0.07705519999999999
+  research-agent spend USD: 0.0049044

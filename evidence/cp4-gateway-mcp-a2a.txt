@@ -1,0 +1,17 @@
+=== CP4 · Gateway, MCP, A2A & 2-Layer RBAC Evidence (2026-12-16T04:49:23.944504+00:00) ===
+MCP tools/list:
+  mcp-data: ['describe_dataset', 'read_crm', 'read_erp', 'query_gold', 'get_lineage']
+  mcp-knowledge: ['search_documents', 'get_document']
+  mcp-actions: ['create_credit_request']
+
+2-Layer RBAC (viewer -> read_erp):
+  Backend /tools/call HTTP: 403 {"detail":"Role 'viewer' is forbidden from calling 'read_erp'"}
+  Direct mcp-data /mcp: {'isError': True, 'content': ["Error executing tool read_erp: FORBIDDEN (403): role 'viewer' is not allowed to call 'read_erp'"]}
+
+Idempotent create_credit_request (same idempotency_key):
+  Call #1: {'request_id': 'R-798060', 'status': 'submitted', 'created': True, 'idempotent_replay': False}
+  Call #2: {'request_id': 'R-798060', 'status': 'submitted', 'created': False, 'idempotent_replay': True}
+
+A2A research-agent:
+  Agent card (no auth): HTTP 200 name=VinDay28 Policy Research Agent
+  POST / (no auth): HTTP 401

@@ -1,0 +1,15 @@
+=== CP5 · Agent & Hardened Sandbox Evidence (2026-12-16T04:49:25.454558+00:00) ===
+GET /sandbox/probe: {"kernel": "6.18.33.2-microsoft-standard-WSL2", "runtime": "runc", "image": "python:3.12-slim"}
+Sandbox run_python (sum 1..100 + network isolation probe):
+{
+  "tool": "run_python",
+  "result": {
+    "exit_code": 0,
+    "timed_out": false,
+    "stdout": "sum= 5050\nnet_err= URLError <urlopen error [Errno -3] Temporary failure in name resolution>\n",
+    "stderr": "",
+    "oom_killed": false,
+    "runtime": "runc",
+    "seconds": 0.929
+  }
+}

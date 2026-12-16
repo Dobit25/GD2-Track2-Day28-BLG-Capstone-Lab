@@ -1,0 +1,23 @@
+=== CP3 · Lakehouse + Contract + Qdrant Evidence (2026-12-16T04:48:55.193705+00:00) ===
+[Drill 1] Live CRM update C-1200 (123000000 -> 124000000):
+  Before: gold_version=7, credit_vnd=123000000
+  Bronze={'changed': True, 'rows': 1, 'quarantined': 0}, Silver={'changed': True, 'counts': {'accounts': 200, 'orders': 2000, 'credit_requests': 306}}, Gold={'changed': True, 'gold_version': 8, 'account_facts_rows': 200, 'region_summary_rows': 8}
+  After:  gold_version=8, credit_vnd=124000000
+
+[Drill 2] Contract breach (C-1199 set to 999,000,000 VND > sme cap 400M):
+  Contract HTTP status: 422
+  Contract payload: {"message": "Silver contract check failed", "failed": [{"id": "accounts_credit_segment_cap", "dataset": "accounts", "description": "credit_vnd must respect segment caps (sme<=400M, mid<=2B, enterprise<=10B)", "violations": 1}]}
+  Published gold_version during failure (UNCHANGED): 8
+  After fix: Contract={'ok': True, 'changed': True, 'checks': 21}, Gold={'changed': True, 'gold_version': 9, 'account_facts_rows': 200, 'region_summary_rows': 8}, Published=9
+
+[Drill 3] Delete propagation (C-9999 insert -> delete):
+  GET /facts/C-9999 after insert: HTTP 200
+  GET /facts/C-9999 after delete: HTTP 404
+
+[Drill 4] Bronze idempotent replay 2x:
+  bronze/cdc rows before: 2516
+  replay_1={'changed': False, 'rows': 0, 'quarantined': 0}, replay_2={'changed': False, 'rows': 0, 'quarantined': 0}
+  bronze/cdc rows after:  2516
+
+[Drill 5] Semantic search "Ai được phê duyệt hạn mức tín dụng?":
+  Top hits: [('DOC-CREDIT-38', 0.5958, 'Quy định vận hành credit số 38 cho khối doanh nghiệp vừa và nhỏ'), ('DOC-CREDIT-01', 0.5916, 'Điều kiện nâng hạn mức tín dụng khách hàng'), ('DOC-CREDIT-03', 0.5763, 'Quy trình phê duyệt và thẩm quyền nâng hạn mức')]

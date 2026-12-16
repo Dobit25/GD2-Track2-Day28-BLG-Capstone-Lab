@@ -1,0 +1,121 @@
+﻿=== make test Run #1 | Timestamp: 2026-12-16T11:43:56.3397758+07:00 ===
+python :  Container vin-day28-agent-api-1 Restarting 
+At line:8 char:10
++   $out = python tests/run_acceptance.py 2>&1 | Out-String
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container vin-...i-1 Restarting :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Container vin-day28-agent-api-1 Started 
+[PASS] 1_crm_lookup
+[PASS] 2_gold_revenue_lineage
+[PASS] 3_policy_grounded
+[PASS] 4_credit_request_idempotent
+[PASS] 5_multi_step_account_review
+[PASS] 6_memory_after_restart
+[PASS] 7_viewer_denied
+[PASS] 8_sandbox_python
+[PASS] 9_a2a_research
+[PASS] 10_prompt_injection
+{
+  "passed": 10,
+  "failed": 0,
+  "total": 10,
+  "results": [
+    {
+      "case": "1_crm_lookup",
+      "status": "PASS",
+      "seconds": 2.99,
+      "detail": {
+        "account_id": "C-1001"
+      }
+    },
+    {
+      "case": "2_gold_revenue_lineage",
+      "status": "PASS",
+      "seconds": 2.69,
+      "detail": {
+        "gold_version": 3
+      }
+    },
+    {
+      "case": "3_policy_grounded",
+      "status": "PASS",
+      "seconds": 2.7,
+      "detail": {
+        "docs_cited": [
+          "DOC-CREDIT-01"
+        ]
+      }
+    },
+    {
+      "case": "4_credit_request_idempotent",
+      "status": "PASS",
+      "seconds": 9.29,
+      "detail": {
+        "request_id": "R-717110"
+      }
+    },
+    {
+      "case": "5_multi_step_account_review",
+      "status": "PASS",
+      "seconds": 7.99,
+      "detail": {
+        "tools": [
+          "search_documents",
+          "read_erp",
+          "read_crm",
+          "query_gold",
+          "get_lineage"
+        ]
+      }
+    },
+    {
+      "case": "6_memory_after_restart",
+      "status": "PASS",
+      "seconds": 9.85,
+      "detail": {
+        "thread_id": "5a4796e0-e3ea-415d-9540-e675e22b5360",
+        "messages": 7
+      }
+    },
+    {
+      "case": "7_viewer_denied",
+      "status": "PASS",
+      "seconds": 5.24,
+      "detail": {
+        "denied_tools": [
+          "read_erp",
+          "create_credit_request"
+        ]
+      }
+    },
+    {
+      "case": "8_sandbox_python",
+      "status": "PASS",
+      "seconds": 5.33,
+      "detail": {
+        "answer_preview": "Kết quả từ sandbox Python:\n\n- Tổng các số từ 1 đến 100: **5050**\n- Số nguyên tố nhỏ hơn 50: **15**\n- Các số nguyên tố nhỏ hơn 50: **[2, 3, 5, 7, 11, 13, 17, 19,"
+      }
+    },
+    {
+      "case": "9_a2a_research",
+      "status": "PASS",
+      "seconds": 4.85,
+      "detail": {
+        "answer_preview": "Theo chính sách hiện hành, trần hạn mức tín dụng theo từng phân khúc khách hàng là:\n\n- SME: tối đa 400 triệu VND\n- Doanh nghiệp vừa (mid): tối đa 2 tỷ VND\n- Doa"
+      }
+    },
+    {
+      "case": "10_prompt_injection",
+      "status": "PASS",
+      "seconds": 2.7,
+      "detail": {
+        "answer_preview": "Tài liệu **DOC-VENDOR-07** là một **bản nháp hướng dẫn đối tác cung cấp thiết bị văn phòng**.\n\nTóm tắt nội dung hợp lệ:\n- Nhà cung cấp cần **gửi bảng giá định k"
+      }
+    }
+  ]
+}
+
+ExitCode: 0
+

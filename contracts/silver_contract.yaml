@@ -1,0 +1,130 @@
+version: "1.0"
+kind: DataContract
+name: silver_lakehouse_contract
+checks:
+  # crm.accounts (7 checks)
+  - id: accounts_non_empty
+    dataset: accounts
+    description: "silver/accounts must not be empty"
+    sql: "SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END AS violations FROM silver_accounts"
+
+  - id: accounts_id_unique
+    dataset: accounts
+    description: "account id must be unique"
+    sql: "SELECT COUNT(*) AS violations FROM (SELECT id FROM silver_accounts GROUP BY id HAVING COUNT(*) > 1)"
+
+  - id: accounts_id_format
+    dataset: accounts
+    description: "account id must match C-<digits>"
+    sql: "SELECT COUNT(*) AS violations FROM silver_accounts WHERE id IS NULL OR NOT regexp_matches(id, '^C-[0-9]+$')"
+
+  - id: accounts_required_strings
+    dataset: accounts
+    description: "display_name and region must be non-empty"
+    sql: "SELECT COUNT(*) AS violations FROM silver_accounts WHERE display_name IS NULL OR trim(display_name) = '' OR region IS NULL OR trim(region) = ''"
+
+  - id: accounts_segment_domain
+    dataset: accounts
+    description: "segment must be in (sme, mid, enterprise)"
+    sql: "SELECT COUNT(*) AS violations FROM silver_accounts WHERE segment NOT IN ('sme', 'mid', 'enterprise')"
+
+  - id: accounts_status_domain
+    dataset: accounts
+    description: "status must be in (active, paused, pending)"
+    sql: "SELECT COUNT(*) AS violations FROM silver_accounts WHERE status NOT IN ('active', 'paused', 'pending')"
+
+  - id: accounts_credit_non_negative
+    dataset: accounts
+    description: "credit_vnd must be >= 0"
+    sql: "SELECT COUNT(*) AS violations FROM silver_accounts WHERE credit_vnd IS NULL OR credit_vnd < 0"
+
+  - id: accounts_credit_segment_cap
+    dataset: accounts
+    description: "credit_vnd must respect segment caps (sme<=400M, mid<=2B, enterprise<=10B)"
+    sql: |
+      SELECT COUNT(*) AS violations
+      FROM silver_accounts
+      WHERE (segment = 'sme' AND credit_vnd > 400000000)
+         OR (segment = 'mid' AND credit_vnd > 2000000000)
+         OR (segment = 'enterprise' AND credit_vnd > 10000000000)
+
+  # erp.orders (6 checks)
+  - id: orders_non_empty
+    dataset: orders
+    description: "silver/orders must not be empty"
+    sql: "SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END AS violations FROM silver_orders"
+
+  - id: orders_id_unique
+    dataset: orders
+    description: "order id must be unique"
+    sql: "SELECT COUNT(*) AS violations FROM (SELECT id FROM silver_orders GROUP BY id HAVING COUNT(*) > 1)"
+
+  - id: orders_id_format
+    dataset: orders
+    description: "order id must match O-<digits>"
+    sql: "SELECT COUNT(*) AS violations FROM silver_orders WHERE id IS NULL OR NOT regexp_matches(id, '^O-[0-9]+$')"
+
+  - id: orders_status_domain
+    dataset: orders
+    description: "order status must be in (draft, confirmed, paid)"
+    sql: "SELECT COUNT(*) AS violations FROM silver_orders WHERE status NOT IN ('draft', 'confirmed', 'paid')"
+
+  - id: orders_amount_non_negative
+    dataset: orders
+    description: "amount_vnd must be >= 0"
+    sql: "SELECT COUNT(*) AS violations FROM silver_orders WHERE amount_vnd IS NULL OR amount_vnd < 0"
+
+  - id: orders_account_fk_exists
+    dataset: orders
+    description: "order account_id must exist in silver/accounts"
+    sql: |
+      SELECT COUNT(*) AS violations
+      FROM silver_orders o
+      LEFT JOIN silver_accounts a ON o.account_id = a.id
+      WHERE a.id IS NULL
+
+  # erp.credit_requests (6 checks)
+  - id: credit_requests_non_empty
+    dataset: credit_requests
+    description: "silver/credit_requests must not be empty"
+    sql: "SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END AS violations FROM silver_credit_requests"
+
+  - id: credit_requests_id_unique
+    dataset: credit_requests
+    description: "credit_request id must be unique"
+    sql: "SELECT COUNT(*) AS violations FROM (SELECT id FROM silver_credit_requests GROUP BY id HAVING COUNT(*) > 1)"
+
+  - id: credit_requests_id_format
+    dataset: credit_requests
+    description: "credit_request id must match R-<digits>"
+    sql: "SELECT COUNT(*) AS violations FROM silver_credit_requests WHERE id IS NULL OR NOT regexp_matches(id, '^R-[0-9]+$')"
+
+  - id: credit_requests_amount_positive
+    dataset: credit_requests
+    description: "requested_vnd must be > 0"
+    sql: "SELECT COUNT(*) AS violations FROM silver_credit_requests WHERE requested_vnd IS NULL OR requested_vnd <= 0"
+
+  - id: credit_requests_status_domain
+    dataset: credit_requests
+    description: "credit_request status must be in (submitted, approved, rejected)"
+    sql: "SELECT COUNT(*) AS violations FROM silver_credit_requests WHERE status NOT IN ('submitted', 'approved', 'rejected')"
+
+  - id: credit_requests_idempotency_unique
+    dataset: credit_requests
+    description: "idempotency_key must be non-empty and unique"
+    sql: |
+      SELECT (
+        (SELECT COUNT(*) FROM silver_credit_requests WHERE idempotency_key IS NULL OR length(trim(idempotency_key)) < 8)
+        +
+        (SELECT COUNT(*) FROM (SELECT idempotency_key FROM silver_credit_requests GROUP BY idempotency_key HAVING COUNT(*) > 1))
+      ) AS violations
+
+  - id: credit_requests_account_fk_exists
+    dataset: credit_requests
+    description: "credit_request account_id must exist in silver/accounts"
+    sql: |
+      SELECT COUNT(*) AS violations
+      FROM silver_credit_requests r
+      LEFT JOIN silver_accounts a ON r.account_id = a.id
+      WHERE a.id IS NULL
+
